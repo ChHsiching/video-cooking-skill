@@ -11,7 +11,7 @@ This is the third skill in a four-part set:
 | **`video-cooking`** | **Chain the two above into one `/video-cooking` command, with intent capture and final shipment verification** |
 | `cook` (CLI) | Deterministic executor — assembles every yt-dlp / whisperX / ffmpeg command correctly, runs the mechanical verification gates |
 
-`video-cooking` dispatches, captures publish intent, and verifies. The actual work lives in the two skills it calls, executed by cook.
+`video-cooking` dispatches, captures publish intent, and verifies. The actual work lives in the three skills it calls, executed by cook.
 
 ## When to use which
 
@@ -39,7 +39,7 @@ The two downstream skills share a directory convention, so `video-cooking` hands
 
 `<output-root>` defaults to `<cwd>/<author>/<video-name>/`. Both skills use the same `<name>` stem for every file they produce, so the whole pipeline produces one tidy per-video folder with no renaming.
 
-## What makes this router different from running the two skills by hand
+## What makes this router different from running the three skills by hand
 
 1. **Publish intent capture (Step 0).** The router asks once at the start which platforms the user is targeting, then tells `video-subtitle` explicitly to produce the full shipment (cloud-srt, cover.jpg, per-platform upload.md). Without this handoff, `video-subtitle` might skip cloud-srt or forget the cover — both are easy to miss when running by hand.
 
@@ -58,7 +58,7 @@ npx skills add ChHsiching/video-cooking-skill
 pip install video-cook[all]
 ```
 
-The router itself has no dependencies beyond the two skills and cook — it only dispatches and verifies.
+The router itself has no dependencies beyond the three skills and cook — it only dispatches and verifies.
 
 ## Install
 
@@ -75,6 +75,10 @@ Inside your agent:
 > /video-cooking https://www.youtube.com/watch?v=...
 
 The router captures publish intent (Step 0), runs `video-download` with path overrides, verifies the raw shipment, runs `video-subtitle` with the intent handoff, verifies the full shipment. Expect to wait — transcription is the slow step (CPU + `large-v3` runs at roughly 0.5–0.7× realtime).
+
+## Tests
+
+Run `pip install video-cook pytest && python -m pytest tests -q`. The test reads every `cook` command the skill documents and checks it against the installed CLI, so a command the skill names but cook lacks fails here instead of mid-run. CI runs it on every pull request. A change that names a command from an unreleased cook fails CI until that cook is published, so merge cook first and the skill second.
 
 ## License
 
