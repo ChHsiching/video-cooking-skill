@@ -8,7 +8,7 @@ This is the third skill in a four-part set:
 |---|---|
 | `video-download` | Fetch raw video + metadata + cover from a URL |
 | `video-subtitle` | Transcribe, translate, burn bilingual subtitles, ship the release set |
-| **`video-cooking`** | **Chain the two above into one `/video-cooking` command, with intent capture and final shipment verification** |
+| **`video-cooking`** | **Chain `video-download`, `video-subtitle` and `video-dubbing` into one `/video-cooking` command, with intent capture and final shipment verification** |
 | `cook` (CLI) | Deterministic executor — assembles every yt-dlp / whisperX / ffmpeg command correctly, runs the mechanical verification gates |
 
 `video-cooking` dispatches, captures publish intent, and verifies. The actual work lives in the three skills it calls, executed by cook.
@@ -22,7 +22,7 @@ This is the third skill in a four-part set:
 
 ## How they chain
 
-The two downstream skills share a directory convention, so `video-cooking` hands the path and filename stem from one to the other, then verifies the final shipment:
+The three downstream skills share a directory convention, so `video-cooking` passes the same `<output-root>` and `<name>` to each, then verifies the final shipment:
 
 ```
 /video-cooking <URL>
@@ -37,7 +37,7 @@ The two downstream skills share a directory convention, so `video-cooking` hands
                    cook verify-shipment  (final gate — full shipment must be present)
 ```
 
-`<output-root>` defaults to `<cwd>/<author>/<video-name>/`. Both skills use the same `<name>` stem for every file they produce, so the whole pipeline produces one tidy per-video folder with no renaming.
+`<output-root>` defaults to `<cwd>/<author>/<video-name>/`. The three skills use the same `<name>` stem for every file they produce, so the whole pipeline produces one tidy per-video folder with no renaming.
 
 ## What makes this router different from running the three skills by hand
 
@@ -58,7 +58,7 @@ npx skills add ChHsiching/video-cooking-skill
 pip install video-cook[all]
 ```
 
-The router itself has no dependencies beyond the three skills and cook — it only dispatches and verifies.
+The router itself has no dependencies beyond the three skills and cook. It only dispatches and verifies.
 
 ## Install
 
@@ -78,7 +78,7 @@ The router captures publish intent (Step 0), runs `video-download` with path ove
 
 ## Tests
 
-Run `pip install video-cook pytest && python -m pytest tests -q`. The test reads every `cook` command the skill documents and checks it against the installed CLI, so a command the skill names but cook lacks fails here instead of mid-run. CI runs it on every pull request. A change that names a command from an unreleased cook fails CI until that cook is published, so merge cook first and the skill second.
+Run `pip install video-cook pytest && python -m pytest tests -q`. The test reads every `cook` command the skill documents and checks it against the installed CLI. A command that the skill names and cook lacks fails in this test instead of mid-run. CI runs it on every pull request. A change that names a command from an unreleased cook fails CI until that cook is published. Merge cook first and the skill second.
 
 ## License
 
